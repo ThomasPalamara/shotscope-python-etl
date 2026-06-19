@@ -1,9 +1,11 @@
+import os
 import sys
 import datetime
 from extract import extract_round
 from transform import transform_shots, transform_score
 from load import delete_round, get_course_tee, create_round, insert_scores, insert_shots, get_holes, get_clubs
 from pprint import pprint
+import inquirer
 
 
 def main():
@@ -17,16 +19,22 @@ def main():
     command = sys.argv[1]
     match command:
         case "extract":
-            # course_id = input("Enter course ID: ")
+            csv_files = [f for f in os.listdir('./csvs') if f.endswith('.csv')]
+            questions = [
+                inquirer.List('file', message="Select a round file", choices=csv_files)
+            ]
+            answer = inquirer.prompt(questions)
+            selected_file = answer['file']
+            course_id_input = input("Enter course ID or press Enter for default is Harrogate GC[6dcb49b0-f0c8-48fe-946a-2648e1084525]: ")
+            course_id = course_id_input if course_id_input else "6dcb49b0-f0c8-48fe-946a-2648e1084525"
             tee_color = input("yellow, red, white, blue, black: ")
             date_input = input("Enter date (YYYY-MM-DD) or press Enter for today: ")
             date = date_input if date_input else str(datetime.date.today())
-            course_id = "6dcb49b0-f0c8-48fe-946a-2648e1084525"
             holes = get_holes(course_id, tee_color)
             clubs = get_clubs()  # Assuming you have a user_id available
 
             print("Extracting round data...")
-            extracted_round = extract_round("round_10_06_25.csv")
+            extracted_round = extract_round(f"./csvs/{selected_file}")
 
             print("transforming round data...")
             transformed_shots = transform_shots(extracted_round, holes, clubs)
